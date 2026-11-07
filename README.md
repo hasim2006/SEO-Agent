@@ -1,8 +1,8 @@
-# ⚡ SEO Gap Agent — Autonomous Competitor Content Intelligence
+# SEO Gap Agent — Autonomous Competitor Content Intelligence
 
 <p align="center">
   <a href="https://seo-gap-agent.vercel.app/">
-    <img src="https://img.shields.io/badge/🚀%20Live%20Demo-seo--gap--agent.vercel.app-00dfa2?style=for-the-badge&logo=vercel&logoColor=black" alt="Live Demo" />
+    <img src="https://img.shields.io/badge/%20Live%20Demo-seo--gap--agent.vercel.app-00dfa2?style=for-the-badge&logo=vercel&logoColor=black" alt="Live Demo" />
   </a>
   <a href="https://github.com/hasim2006/SEO-Agent">
     <img src="https://img.shields.io/badge/GitHub-SEO--Agent-181717?style=for-the-badge&logo=github" alt="GitHub Repo" />
@@ -39,30 +39,30 @@
 
 ---
 
-## 🌟 Overview
+## Overview
 
 **SEO Gap Agent** is an autonomous competitive intelligence agent. Give it **two URLs** — your website and a competitor's — and the agent will independently reason, call tools, inspect page architectures, and extract actionable content gaps to help you rank higher.
 
 Unlike traditional SEO software with rigid, static pipelines, this agent executes in an **autonomous tool-calling loop** powered by **Google Gemini Flash Lite**. Every tool invocation, parameter payload, and scrape result is streamed live to the user interface via an interactive terminal-style console.
 
-🔗 **Try it live:** [https://seo-gap-agent.vercel.app/](https://seo-gap-agent.vercel.app/)
+ **Try it live:** [https://seo-gap-agent.vercel.app/](https://seo-gap-agent.vercel.app/)
 
 ---
 
-## ✨ Key Features
+## Key Features
 
-- 🤖 **Autonomous Tool-Calling Loop**: Uses LLM function calling to dynamically decide which tools to run, validate outputs, and determine next steps.
-- 📡 **Real-Time NDJSON Streaming Trace**: Watch the agent "think" in real-time with an interactive terminal console showing step-by-step tool executions.
-- 🔍 **Safe Ethical Web Scraper**: Built-in scraper that respects `robots.txt`, enforces per-host rate limiting, extracts metadata, headings (H1–H3), word counts, and image alt text coverage without expensive paid third-party APIs.
-- ⚔️ **Head-to-Head Comparative Cards**: Direct side-by-side breakdown comparing structural depth, title tags, meta descriptions, and content length.
-- 🎯 **Pinpoint Content Gap Detection**: Pinpoints exact topic voids where your competitor out-indexes you, paired with rationale, priority tags (High / Medium / Low), and recommended page placement.
-- 📊 **Keyword Relevance & Intent Classification**: Extracts 10–14 high-impact keywords for each site, ranked 0–100 by topical relevance with search intent classification.
-- 📋 **Executive Audit Report & Recommendations**: Synthesizes a comprehensive score (0–100) for each domain alongside 3–5 high-priority, concrete recommendations.
-- 🎨 **Sleek 3D Glassmorphic Interface**: Built with modern dark mode aesthetics, smooth Motion transitions, and clean typography (`Space Grotesk`, `DM Sans`, `JetBrains Mono`).
+- **Autonomous Tool-Calling Loop**: Uses LLM function calling to dynamically decide which tools to run, validate outputs, and determine next steps.
+- **Real-Time NDJSON Streaming Trace**: Watch the agent "think" in real-time with an interactive terminal console showing step-by-step tool executions.
+- **Safe Ethical Web Scraper**: Built-in scraper that respects `robots.txt`, enforces per-host rate limiting, extracts metadata, headings (H1–H3), word counts, and image alt text coverage without expensive paid third-party APIs.
+- ️ **Head-to-Head Comparative Cards**: Direct side-by-side breakdown comparing structural depth, title tags, meta descriptions, and content length.
+- **Pinpoint Content Gap Detection**: Pinpoints exact topic voids where your competitor out-indexes you, paired with rationale, priority tags (High / Medium / Low), and recommended page placement.
+- **Keyword Relevance & Intent Classification**: Extracts 10–14 high-impact keywords for each site, ranked 0–100 by topical relevance with search intent classification.
+- **Executive Audit Report & Recommendations**: Synthesizes a comprehensive score (0–100) for each domain alongside 3–5 high-priority, concrete recommendations.
+- **Sleek 3D Glassmorphic Interface**: Built with modern dark mode aesthetics, smooth Motion transitions, and clean typography (`Space Grotesk`, `DM Sans`, `JetBrains Mono`).
 
 ---
 
-## 🧠 How the Agent Thinks
+## How the Agent Thinks
 
 The agent's execution path is **not hardcoded**. It receives the two target URLs, reviews its available tool definitions, and initiates an autonomous iterative cycle:
 
@@ -76,7 +76,7 @@ The agent's execution path is **not hardcoded**. It receives the two target URLs
 
 ---
 
-## 🏗️ Agent Workflow & Architecture
+## ️ Agent Workflow & Architecture
 
 ```mermaid
 flowchart TD
@@ -110,7 +110,7 @@ flowchart TD
 
 ---
 
-## 🛠️ Tech Stack
+## ️ Tech Stack
 
 | Layer | Technology | Description |
 | :--- | :--- | :--- |
@@ -124,7 +124,7 @@ flowchart TD
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 seo-agent/
@@ -155,7 +155,7 @@ seo-agent/
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
@@ -196,7 +196,7 @@ Add your API key:
 GEMINI_API_KEY=your_gemini_api_key_here
 ```
 
-> 💡 *Note: If deployed via Lovable or custom AI Gateway, `LOVABLE_API_KEY` is also automatically supported.*
+>  *Note: If deployed via Lovable or custom AI Gateway, `LOVABLE_API_KEY` is also automatically supported.*
 
 ### 4. Run Development Server
 
@@ -212,7 +212,7 @@ http://localhost:8080
 
 ---
 
-## 🛡️ Guardrails & Safety
+## ️ Guardrails & Safety
 
 This agent is built with robust safety measures:
 
@@ -224,7 +224,7 @@ This agent is built with robust safety measures:
 
 ---
 
-## 🌐 Deploy to Vercel
+## Deploy to Vercel
 
 The project is pre-configured for instant zero-config deployment on Vercel:
 
@@ -239,11 +239,11 @@ Or deploy via the Vercel CLI:
 vercel
 ```
 
-🔗 Check out the production deployment: **[https://seo-gap-agent.vercel.app/](https://seo-gap-agent.vercel.app/)**
+ Check out the production deployment: **[https://seo-gap-agent.vercel.app/](https://seo-gap-agent.vercel.app/)**
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 Contributions are welcome! If you'd like to improve the agent prompt, add new SEO inspection tools, or refine the UI:
 
@@ -255,12 +255,12 @@ Contributions are welcome! If you'd like to improve the agent prompt, add new SE
 
 ---
 
-## 📄 License
+## License
 
 Distributed under the **Apache 2.0 License**. See [`LICENSE`](LICENSE) for more information.
 
 ---
 
 <p align="center">
-  Crafted with ❤️ by <a href="https://github.com/hasim2006">Hasim</a>
+  Crafted with ️ by <a href="https://github.com/hasim2006">Hasim</a>
 </p>
