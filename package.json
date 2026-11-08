@@ -1,5 +1,5 @@
 {
-  "name": "tanstack_start_ts",
+  "name": "seo-agent",
   "private": true,
   "sideEffects": false,
   "type": "module",
@@ -84,5 +84,8 @@
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",
     "vite": "^8.2.0"
-  }
+  },
+  "description": "Autonomous web crawler and SEO audit engine for site indexing, meta tag analysis, and lighthouse performance.",
+  "author": "Mohammad Hasim <hasimsaudagar3@gmail.com>",
+  "homepage": "https://github.com/hasim2006/SEO-Agent"
 }
