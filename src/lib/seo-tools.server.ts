@@ -1,7 +1,10 @@
 /**
  * Read-only scraping + parsing helpers for the SEO agent.
- * No external site is ever written to. robots.txt is respected.
+ * No external site is ever written to. robots.txt and SSRF protections are enforced.
  */
+
+import dns from "node:dns/promises";
+import net from "node:net";
 
 export type ScrapeResult = {
   url: string;
@@ -18,38 +21,115 @@ export type ScrapeResult = {
   textSample: string;
 };
 
-const UA = "LovableSEOAgent/1.0 (+read-only SEO analysis)";
+const UA = "SEOAgent/1.0 (+read-only SEO analysis)";
 const FETCH_TIMEOUT = 12_000;
+const MAX_REDIRECTS = 5;
+
+export function isPrivateIpAddress(rawIp: string): boolean {
+  const cleaned = rawIp.trim().toLowerCase().replace(/^\[|\]$/g, "").split("%")[0] || "";
+  if (!net.isIP(cleaned)) return true;
+
+  if (cleaned.startsWith("::ffff:")) {
+    return isPrivateIpAddress(cleaned.slice(7));
+  }
+
+  if (net.isIPv4(cleaned)) {
+    const parts = cleaned.split(".").map(Number);
+    if (parts.length !== 4 || parts.some((p) => Number.isNaN(p) || p < 0 || p > 255)) return true;
+    const [a, b] = parts;
+    if (a === undefined || b === undefined) return true;
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+    if (a >= 224) return true;
+    return false;
+  }
+
+  // IPv6 loopback, unspecified, unique local (fc00::/7), link-local (fe80::/10), multicast (ff00::/8)
+  if (cleaned === "::1" || cleaned === "::") return true;
+  if (cleaned.startsWith("fc") || cleaned.startsWith("fd")) return true;
+  if (/^fe[89ab]/i.test(cleaned)) return true;
+  if (cleaned.startsWith("ff")) return true;
+  return false;
+}
 
 export function normalizeUrl(raw: string): string {
   const trimmed = raw.trim();
   const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
   const url = new URL(withProto);
   if (!/^https?:$/.test(url.protocol)) throw new Error("Only http(s) URLs are supported");
-  const host = url.hostname.toLowerCase();
-  const blocked =
-    host === "localhost" ||
-    host.endsWith(".local") ||
-    /^(127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(host) ||
-    /^172\.(1[6-9]|2\d|3[01])\./.test(host);
-  if (blocked) throw new Error("Only public websites can be analyzed");
-  if (!host.includes(".")) throw new Error("Enter a full domain, e.g. example.com");
+  const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  if (host === "localhost" || host.endsWith(".local") || host.endsWith(".internal")) {
+    throw new Error("Only public websites can be analyzed");
+  }
+  if (net.isIP(host)) {
+    if (isPrivateIpAddress(host)) {
+      throw new Error("Only public websites can be analyzed");
+    }
+  } else if (!host.includes(".")) {
+    throw new Error("Enter a full domain, e.g. example.com");
+  }
   url.hash = "";
   return url.toString();
 }
 
-async function timedFetch(url: string) {
-  return fetch(url, {
-    headers: { "User-Agent": UA, Accept: "text/html,*/*" },
-    redirect: "follow",
-    signal: AbortSignal.timeout(FETCH_TIMEOUT),
-  });
+export async function assertPublicDestination(rawUrl: string): Promise<string> {
+  const normalized = normalizeUrl(rawUrl);
+  const host = new URL(normalized).hostname.replace(/^\[|\]$/g, "");
+  if (net.isIP(host)) {
+    if (isPrivateIpAddress(host)) {
+      throw new Error("Blocked redirect or request to private IP address");
+    }
+    return normalized;
+  }
+
+  const resolved = await dns.lookup(host, { all: true });
+  if (!resolved.length) {
+    throw new Error(`Could not resolve public host: ${host}`);
+  }
+  for (const record of resolved) {
+    if (isPrivateIpAddress(record.address)) {
+      throw new Error("Blocked request to non-public IP address");
+    }
+  }
+  return normalized;
+}
+
+async function timedFetch(rawUrl: string) {
+  let currentUrl = await assertPublicDestination(rawUrl);
+
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    const res = await fetch(currentUrl, {
+      headers: { "User-Agent": UA, Accept: "text/html,*/*" },
+      redirect: "manual",
+      signal: AbortSignal.timeout(FETCH_TIMEOUT),
+    });
+
+    if (res.status >= 300 && res.status < 400) {
+      const location = res.headers.get("location");
+      if (!location) {
+        throw new Error(`Redirect (${res.status}) missing Location header`);
+      }
+      if (hop === MAX_REDIRECTS) {
+        throw new Error("Too many redirects while fetching URL");
+      }
+      const nextUrl = new URL(location, currentUrl).toString();
+      currentUrl = await assertPublicDestination(nextUrl);
+      continue;
+    }
+
+    return { res, finalUrl: currentUrl };
+  }
+
+  throw new Error("Exceeded maximum redirects");
 }
 
 export async function isAllowedByRobots(url: string): Promise<boolean> {
   try {
     const u = new URL(url);
-    const res = await timedFetch(`${u.origin}/robots.txt`);
+    const { res } = await timedFetch(`${u.origin}/robots.txt`);
     if (!res.ok) return true;
     const txt = (await res.text()).slice(0, 100_000);
     let applies = false;
@@ -115,12 +195,12 @@ async function politeDelay(url: string) {
 }
 
 export async function scrapeSite(rawUrl: string): Promise<ScrapeResult> {
-  const url = normalizeUrl(rawUrl);
+  const url = await assertPublicDestination(rawUrl);
   if (!(await isAllowedByRobots(url))) {
     throw new Error(`robots.txt disallows crawling ${url}`);
   }
   await politeDelay(url);
-  const res = await timedFetch(url);
+  const { res, finalUrl } = await timedFetch(url);
   if (!res.ok) throw new Error(`Could not fetch ${url} (HTTP ${res.status})`);
   const raw = (await res.text()).slice(0, 900_000);
 
@@ -145,7 +225,7 @@ export async function scrapeSite(rawUrl: string): Promise<ScrapeResult> {
 
   return {
     url,
-    finalUrl: res.url || url,
+    finalUrl: finalUrl || url,
     title,
     metaDescription: decode(desc).slice(0, 400),
     h1: headings(html, 1),

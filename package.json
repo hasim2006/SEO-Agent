@@ -9,6 +9,7 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
+    "test": "tsc --project tsconfig.test.json && node -e \"require('fs').writeFileSync('.test-dist/package.json','{\\\"type\\\":\\\"commonjs\\\"}')\" && node --test .test-dist/tests/*.test.js",
     "format": "prettier --write ."
   },
   "dependencies": {
@@ -86,6 +87,7 @@
     "vite": "^8.2.0"
   },
   "description": "Autonomous web crawler and SEO audit engine for site indexing, meta tag analysis, and lighthouse performance.",
+  "license": "Apache-2.0",
   "author": "Mohammad Hasim <hasimsaudagar3@gmail.com>",
   "homepage": "https://github.com/hasim2006/SEO-Agent"
 }
